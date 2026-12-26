@@ -1,6 +1,25 @@
 resource "aws_kms_key" "data" {
   description         = "CMK for app data and EBS volumes"
   enable_key_rotation = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "EnableRootAccountPermissions"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::123456789012:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "AllowPaymentApiDecrypt"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::123456789012:role/payment-api-secrets-reader" }
+        Action    = ["kms:Decrypt", "kms:DescribeKey"]
+        Resource  = "*"
+      }
+    ]
+  })
 }
 
 resource "aws_iam_policy" "app_policy" {
@@ -18,6 +37,9 @@ resource "aws_iam_policy" "app_policy" {
 }
 
 resource "aws_s3_bucket" "app_data" {
+  #checkov:skip=CKV_AWS_144:Single-region lab bucket; cross-region replication not required
+  #checkov:skip=CKV_AWS_18:Standalone lab module; dedicated access-log bucket omitted
+  #checkov:skip=CKV2_AWS_62:Standalone lab module; S3 event notifications not used
   bucket = "asadyare-hardened-app-data"
 }
 
@@ -46,13 +68,29 @@ resource "aws_s3_bucket_versioning" "app_data" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "app_data" {
+  bucket = aws_s3_bucket.app_data.id
+  rule {
+    id     = "abort-incomplete-multipart-and-expire-old-versions"
+    status = "Enabled"
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+  }
+}
+
 resource "aws_security_group" "app_sg" {
+  #checkov:skip=CKV2_AWS_5:Standalone lab module; attached to EKS/EC2 nodes in full VPC stack
   name        = "hardened-app-sg"
   description = "Private app tier security group"
   vpc_id      = "vpc-12345678"
 }
 
 resource "aws_security_group" "db_sg" {
+  #checkov:skip=CKV2_AWS_5:Standalone lab module; attached to RDS instance in full VPC stack
   name        = "hardened-db-sg"
   description = "Allow Postgres only from private app tier"
   vpc_id      = "vpc-12345678"
