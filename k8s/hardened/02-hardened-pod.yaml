@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: system-monitor-hardened
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: system-monitor-hardened
+  template:
+    metadata:
+      labels:
+        app: system-monitor-hardened
+    spec:
+      automountServiceAccountToken: false
+      hostPID: false
+      hostIPC: false
+      hostNetwork: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: system-monitor
+          image: cgr.dev/chainguard/busybox@sha256:582144840f2aa2fb7462e7e9c9cd61850bf2d1fd2f2b5c4a1f96728e02617f79
+          imagePullPolicy: Always
+          command: ["sleep", "3600"]
+          resources:
+            requests:
+              cpu: "20m"
+              memory: "32Mi"
+            limits:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

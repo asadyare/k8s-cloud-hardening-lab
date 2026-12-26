@@ -1,0 +1,5 @@
+=== vulnerable ===
+Tests: 8 (SUCCESSES: 0, FAILURES: 8)
+Failures: 8 (HIGH: 7, CRITICAL: 1)
+=== hardened ===
+Failures: 0 (HIGH: 0, CRITICAL: 0)

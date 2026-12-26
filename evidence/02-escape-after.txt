@@ -1,0 +1,13 @@
+=== Identity ===
+uid=10001 gid=10001 groups=10001,10001
+=== Host mount check ===
+ls: /host-system: No such file or directory
+=== chroot check ===
+chroot: can't change root directory to '/': Operation not permitted
+=== Read-only rootfs check ===
+touch: /escape-test: Read-only file system
+=== Visible processes ===
+PID   USER     TIME  COMMAND
+    1 10001     0:00 sleep 3600
+    7 10001     0:00 sh -c ?echo "=== Identity ==="; id?echo "=== Host mount check ==="; ls /host-system 2>&1 || true?echo "=== chroot check ==="; chroot / id 2>&1 || true?echo "=== Read-only rootfs check ==="; touch /escape-test 2>&1 || true?echo "=== Visible processes ==="; ps -ef?
+   17 10001     0:00 ps -ef

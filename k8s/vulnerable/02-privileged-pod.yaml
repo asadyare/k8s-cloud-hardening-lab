@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: system-monitor-vuln
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: system-monitor-vuln
+  template:
+    metadata:
+      labels:
+        app: system-monitor-vuln
+    spec:
+      hostPID: true
+      hostIPC: true
+      containers:
+        - name: system-monitor
+          image: madhuakula/k8s-goat-system-monitor
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+          volumeMounts:
+            - name: host-filesystem
+              mountPath: /host-system
+      volumes:
+        - name: host-filesystem
+          hostPath:
+            path: /

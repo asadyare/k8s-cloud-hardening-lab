@@ -1,0 +1,4 @@
+uid=0(root) gid=0(root) groups=0(root)
+system-monitor-deployment-866f697c75-dxkjb
+k8s-goat
+uid=0(root) gid=0(root) groups=0(root)
